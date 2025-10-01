@@ -1,0 +1,71 @@
+@Petshop_api_HostAddress = https://localhost:7099
+
+### Obtener todas las categorías
+GET {{Petshop_api_HostAddress}}/api/category
+Accept: application/json
+
+###
+
+### Obtener todos los productos
+GET {{Petshop_api_HostAddress}}/api/product
+Accept: application/json
+
+###
+
+### Obtener un producto específico
+GET {{Petshop_api_HostAddress}}/api/product/{{product_id}}
+Accept: application/json
+
+###
+
+### Obtener productos por categoría
+GET {{Petshop_api_HostAddress}}/api/product/category/1
+Accept: application/json
+
+###
+
+### Crear una nueva categoría
+POST {{Petshop_api_HostAddress}}/api/category
+Content-Type: application/json
+
+{
+  "name": "Medicamentos",
+  "description": "Medicamentos y suplementos para mascotas"
+}
+
+###
+
+### Crear un nuevo producto
+POST {{Petshop_api_HostAddress}}/api/product
+Content-Type: application/json
+
+{
+  "name": "Alimento Premium para Perros",
+  "description": "Alimento balanceado de alta calidad para perros adultos",
+  "price": 25.50,
+  "stockQuantity": 100,
+  "categoryId": 1,
+  "imageUrl": "https://ejemplo.com/imagen.jpg"
+}
+
+###
+
+### Actualizar un producto
+PUT {{Petshop_api_HostAddress}}/api/product/{{product_id}}
+Content-Type: application/json
+
+{
+  "name": "Alimento Premium para Perros - Actualizado",
+  "description": "Alimento balanceado de alta calidad para perros adultos - Nueva fórmula",
+  "price": 27.50,
+  "stockQuantity": 85,
+  "categoryId": 1,
+  "imageUrl": "https://ejemplo.com/imagen-nueva.jpg"
+}
+
+###
+
+### Eliminar un producto (eliminación real)
+DELETE {{Petshop_api_HostAddress}}/api/product/{{product_id}}
+
+###

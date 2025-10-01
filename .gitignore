@@ -1,0 +1,26 @@
+# Build
+bin/
+obj/
+out/
+
+# IDE
+.vs/
+*.user
+*.suo
+*.sln.docstates
+
+# Publicaciones
+publish/
+*.Publish.xml
+
+# Config locales/secretos (NO subir)
+appsettings.Development.json
+appsettings.Local.json
+**/secrets.json
+
+# Subidas en runtime
+**/wwwroot/uploads/
+
+# Sistema
+.DS_Store
+Thumbs.db
