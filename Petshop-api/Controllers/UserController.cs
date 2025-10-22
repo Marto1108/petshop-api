@@ -10,39 +10,58 @@ namespace Petshop_api.Controllers
     public class UserController : ControllerBase
     {
         private readonly AppDbContext _db;
+        private readonly ILogger<UserController> _logger;
 
-        public UserController(AppDbContext db)
+        public UserController(AppDbContext db, ILogger<UserController> logger)
         {
             _db = db;
+            _logger = logger;
         }
 
         // POST: api/user/register
         [HttpPost("register")]
-        public async Task<ActionResult<UserResponseDto>> Register([FromBody] UserRegisterDto dto)
+        public async Task<IActionResult> Register([FromBody] UserRegisterDto dto)
         {
-            if (await _db.Users.AnyAsync(u => u.Email == dto.Email.ToLower()))
-                return Conflict(new { message = "El email ya está registrado." });
+            Console.WriteLine($"[Register] HIT -> {dto?.Email}");
+
+            if (string.IsNullOrWhiteSpace(dto?.Email) || string.IsNullOrWhiteSpace(dto?.Password))
+                return BadRequest(new { error = "Email y Password son obligatorios" });
+
+            var email = dto.Email.Trim().ToLowerInvariant();
+
+            if (await _db.Users.AnyAsync(u => u.Email == email))
+                return BadRequest(new { error = "El email ya está registrado." });
+
+            var passwordHash = BCrypt.Net.BCrypt.HashPassword(dto.Password);
 
             var user = new User
             {
-                Name = dto.Name,
-                Email = dto.Email.ToLower(),
-                PasswordHash = BCrypt.Net.BCrypt.HashPassword(dto.Password),
+                Name = dto.Name?.Trim() ?? "",
+                Email = email,
+                PasswordHash = passwordHash,
                 Role = dto.Role,
                 IsActive = true
             };
 
-            _db.Users.Add(user);
-            await _db.SaveChangesAsync();
-
-            return CreatedAtAction(nameof(GetById), new { id = user.Id }, ToResponse(user));
+            try
+            {
+                _db.Users.Add(user);
+                var rows = await _db.SaveChangesAsync();
+                return CreatedAtAction(nameof(GetById), new { id = user.Id }, new { user.Id, user.Name, user.Email });
+            }
+            catch (DbUpdateException ex)
+            {
+                _logger.LogError(ex, "Error guardando usuario");
+                return BadRequest(new { error = ex.InnerException?.Message ?? ex.Message });
+            }
         }
 
         // POST: api/user/login
         [HttpPost("login")]
         public async Task<ActionResult<UserResponseDto>> Login([FromBody] UserLoginDto dto)
         {
-            var user = await _db.Users.FirstOrDefaultAsync(u => u.Email == dto.Email.ToLower());
+            var email = dto.Email?.Trim().ToLowerInvariant() ?? "";
+            var user = await _db.Users.FirstOrDefaultAsync(u => u.Email == email);
             if (user == null || !BCrypt.Net.BCrypt.Verify(dto.Password, user.PasswordHash))
                 return Unauthorized(new { message = "Credenciales inválidas." });
 
@@ -55,7 +74,6 @@ namespace Petshop_api.Controllers
         {
             var user = await _db.Users.FindAsync(id);
             if (user == null) return NotFound();
-
             return Ok(ToResponse(user));
         }
 
@@ -68,9 +86,6 @@ namespace Petshop_api.Controllers
             IsActive = u.IsActive
         };
     }
-
-
-    // DTOs locales a este controlador
 
     public class UserRegisterDto
     {
